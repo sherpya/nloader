@@ -57,8 +57,9 @@ int CDECL rpl__strnicmp(const char *s1, const char *s2, size_t n)
     { return strncasecmp(s1, s2, n); }
 char * CDECL rpl_strncpy(char *dest, const char *src, size_t n)
     { return strncpy(dest, src, n); }
+/* Use the libc function directly to preserve the CRT return type in C23. */
 char * CDECL rpl_strpbrk(const char *s, const char *accept)
-    { return strpbrk(s, accept); }
+    { return (strpbrk)(s, accept); }
 size_t CDECL rpl_strspn(const char *s, const char *accept)
     { return strspn(s, accept); }
 #if defined(__x86_64__) && !defined(_WIN32)
