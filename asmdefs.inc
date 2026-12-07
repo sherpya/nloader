@@ -22,6 +22,12 @@
 
 %macro cfunction 1
     %xdefine %1 mangle(%1)
+%ifidn __OUTPUT_FORMAT__,elf32
     global %1:function
+%elifidn __OUTPUT_FORMAT__,elf64
+    global %1:function
+%else
+    global %1
+%endif
     %1:
 %endmacro

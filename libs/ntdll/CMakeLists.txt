@@ -20,12 +20,12 @@ endif()
 
 set(NTDLL_ASM_OBJS "")
 foreach(_asm IN LISTS NTDLL_ASM_NAMES)
-    add_yasm_object(_obj
+    add_nasm_object(_obj
         SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/${_asm})
     list(APPEND NTDLL_ASM_OBJS ${_obj})
 endforeach()
 
-# Mark the YASM-produced files as externally generated objects so CMake passes
+# Mark the NASM-produced files as externally generated objects so CMake passes
 # them straight to the linker (and to `ar` for the static archive) without
 # trying to compile them.
 set_source_files_properties(${NTDLL_ASM_OBJS} PROPERTIES

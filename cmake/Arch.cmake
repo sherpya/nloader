@@ -1,6 +1,6 @@
 # Arch.cmake - target architecture selector + base flags interface target.
 #
-# Mirrors common.mak: ARCH selector (i386/x86_64), per-arch CFLAGS/YASM/objcopy,
+# Mirrors common.mak: ARCH selector (i386/x86_64), per-arch CFLAGS/NASM/objcopy,
 # OS-specific tweaks (Linux/FreeBSD/Darwin/MinGW), and threading defaults.
 
 set(NLOADER_ARCH "" CACHE STRING "Target architecture: i386 or x86_64")
@@ -24,27 +24,25 @@ message(STATUS "NLOADER_ARCH = ${NLOADER_ARCH}")
 
 if(NLOADER_ARCH STREQUAL "i386")
     set(NLOADER_M_FLAG       "-m32")
-    set(NLOADER_YASM_MACHINE "x86")
     set(NLOADER_OBJCOPY_BIN  "i386")
     set(NLOADER_OBJCOPY_FMT  "elf32-i386")
 else()
     set(NLOADER_M_FLAG       "-m64")
-    set(NLOADER_YASM_MACHINE "amd64")
     set(NLOADER_OBJCOPY_BIN  "i386:x86-64")
     set(NLOADER_OBJCOPY_FMT  "elf64-x86-64")
 endif()
 
-# YASM output format depends on OS (and arch on Darwin/MinGW which are 32-only here).
+# Darwin and MinGW use 32-bit NASM objects. ELF supports both architectures.
 if(CMAKE_SYSTEM_NAME MATCHES "Linux|FreeBSD")
     if(NLOADER_ARCH STREQUAL "x86_64")
-        set(NLOADER_YASM_FORMAT "elf64")
+        set(NLOADER_NASM_FORMAT "elf64")
     else()
-        set(NLOADER_YASM_FORMAT "elf32")
+        set(NLOADER_NASM_FORMAT "elf32")
     endif()
 elseif(APPLE)
-    set(NLOADER_YASM_FORMAT "macho32")
+    set(NLOADER_NASM_FORMAT "macho32")
 elseif(MINGW OR WIN32)
-    set(NLOADER_YASM_FORMAT "win32")
+    set(NLOADER_NASM_FORMAT "win32")
 else()
     message(FATAL_ERROR "Unsupported system: ${CMAKE_SYSTEM_NAME}")
 endif()

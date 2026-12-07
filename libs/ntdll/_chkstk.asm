@@ -95,7 +95,7 @@ cfunction _chkstk
 .stack_smash:
     ; Cross into SysV ABI to call libc. fputs(s, stream): rdi=s, rsi=stream.
     lea     rdi, [rel msg_stackover_x64]
-    mov     rax, [rel stderr wrt ..gotpcrel]
+    mov     rax, [rel stderr wrt ..got]
     mov     rsi, [rax]
     call    fputs wrt ..plt
     xor     eax, eax

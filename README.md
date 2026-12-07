@@ -30,7 +30,7 @@ Finally, it jumps to the `EP` and lets the alien code do its thing.
 How to compile
 --------------
 
-You need CMake (>= 3.20) and yasm.
+You need CMake (>= 3.20) and NASM.
 
 ```
 cmake -B build

@@ -4,7 +4,7 @@ project(nloader C)
 list(APPEND CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake)
 
 include(Arch)      # NLOADER_ARCH + interface target nloader_arch
-include(Yasm)      # add_yasm_object()
+include(Nasm)      # add_nasm_object()
 include(PeBlob)    # add_pe_blob()
 
 # Allow targets in libs/ to reference top-level headers (nt_structs.h, nt_compat.h).
@@ -14,10 +14,12 @@ add_subdirectory(libs)
 
 # stubs.asm trampolines for nloader/autochk; arch-dependent source.
 if(NLOADER_ARCH STREQUAL "x86_64")
-    add_yasm_object(STUBS_OBJ SOURCE ${CMAKE_SOURCE_DIR}/stubs_x64.asm)
+    add_nasm_object(STUBS_OBJ SOURCE ${CMAKE_SOURCE_DIR}/stubs_x64.asm)
 else()
-    add_yasm_object(STUBS_OBJ SOURCE ${CMAKE_SOURCE_DIR}/stubs.asm)
+    add_nasm_object(STUBS_OBJ SOURCE ${CMAKE_SOURCE_DIR}/stubs.asm)
 endif()
+# Assemble the shared stubs once when nloader and autochk build in parallel.
+add_custom_target(nloader_stubs DEPENDS ${STUBS_OBJ})
 
 # All fake-DLL archives are pulled in with --whole-archive: their nl_export
 # records (in their respective exports.c TUs) have no other references and
@@ -30,6 +32,7 @@ set(FAKE_DLLS
 
 # Main loader binary.
 add_executable(nloader nloader.c loader.c ${STUBS_OBJ})
+add_dependencies(nloader nloader_stubs)
 target_link_libraries(nloader PRIVATE nloader_arch ${FAKE_DLLS})
 
 # lznt1: standalone CLI built from the same source as the in-ntdll lznt1.c
@@ -43,6 +46,7 @@ target_link_libraries(lznt1 PRIVATE nloader_arch)
 if(EXISTS ${CMAKE_SOURCE_DIR}/autochk.exe)
     add_pe_blob(AUTOCHK_BLOB SOURCE ${CMAKE_SOURCE_DIR}/autochk.exe)
     add_executable(autochk autochk.c loader.c ${STUBS_OBJ} ${AUTOCHK_BLOB})
+    add_dependencies(autochk nloader_stubs)
     target_link_libraries(autochk PRIVATE nloader_arch ${FAKE_DLLS})
 endif()
 
